@@ -1,11 +1,11 @@
 {
   "name": "krikbuzz-live",
   "private": true,
-  "workspaces": ["server"],
+  "workspaces": ["server", "web"],
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "npm run dev -w server",
-    "build": "npm run build -w server",
+    "build": "npm run build -w web && npm run build -w server",
     "start": "npm start -w server",
     "test": "npm test -w server"
   }

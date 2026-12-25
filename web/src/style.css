@@ -1,0 +1,20 @@
+/* Styled after a ground scoreboard: green board, yellow figures. */
+:root { color-scheme: light dark; --bg: #f5f7f4; --ink: #10231a; --board: #14452f; --gold: #ffd23f; --red: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c1a13; --ink: #e8f0ea; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Barlow, system-ui, sans-serif; }
+main { max-width: 32rem; margin: 0 auto; padding: 1rem; }
+h1, h2, .score, .over, .chip { font-family: "Barlow Condensed", system-ui, sans-serif; }
+h1, h2, p { margin: 0 0 .25rem; }
+.board { position: sticky; top: 0; background: var(--board); color: #fff; padding: 1rem; border-radius: 4px; margin: .5rem 0 1rem; }
+.score { font-size: 4.5rem; line-height: 1; color: var(--gold); font-weight: 700; }
+.over, .feed { list-style: none; padding: 0; margin: .5rem 0 0; }
+.over { display: flex; flex-wrap: wrap; gap: .35rem; }
+.over li, .chip { min-width: 2.2rem; height: 2.2rem; display: inline-grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-weight: 700; }
+.four { background: var(--gold); color: #10231a; }
+.out { background: var(--red); color: #fff; }
+.feed li { display: flex; gap: .75rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid #8884; }
+input { display: block; width: 100%; font: inherit; padding: .5rem; margin-bottom: .5rem; }
+button { font: inherit; padding: .5rem .8rem; margin-right: .5rem; cursor: pointer; }
+.account { margin-top: 1.5rem; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
