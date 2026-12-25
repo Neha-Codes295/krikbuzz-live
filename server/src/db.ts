@@ -62,6 +62,14 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   blocked BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Phase 2: the demo loops forever, so predictions must be unique per game too.
+ALTER TABLE balls ADD COLUMN IF NOT EXISTS game INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE balls ADD COLUMN IF NOT EXISTS non_striker TEXT NOT NULL DEFAULT '';
+ALTER TABLE balls ADD COLUMN IF NOT EXISTS target INTEGER;
+ALTER TABLE predictions ADD COLUMN IF NOT EXISTS game INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE predictions DROP CONSTRAINT IF EXISTS predictions_user_id_match_id_innings_over_no_key;
+CREATE UNIQUE INDEX IF NOT EXISTS predictions_one_per_over
+  ON predictions (user_id, match_id, game, innings, over_no);
 INSERT INTO matches (id, team_a, team_b)
 VALUES ('demo', 'Hyderabad Hawks', 'Delhi Dynamos')
 ON CONFLICT (id) DO NOTHING;

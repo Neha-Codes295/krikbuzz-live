@@ -6,3 +6,7 @@
 - Schema is idempotent SQL run at startup.
 - Express 5, so errors in async routes reach the error handler.
 - Render build command: npm install --include=dev && npm run build (plain install skips build tools when NODE_ENV=production).
+- The demo loops under one match id, so each loop has a `game` number; predictions are unique per game.
+- The next ball is derived only from the last saved ball, so restarts resume exactly.
+- Only the latest 10 games are kept, so `since=0` returns those.
+- Run only one server per database, or two simulators will compete.

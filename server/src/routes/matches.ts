@@ -1,7 +1,10 @@
 // Everything under /api/matches. Names and paths follow the brief exactly.
 import { Router, type Request, type Response } from "express";
 import { requireAuth, requireRole } from "../auth";
+import { z } from "zod";
 import { pool } from "../db";
+import { engine } from "../live/engine";
+import { ballsSince } from "../live/store";
 
 export const matchesRouter = Router();
 
@@ -22,20 +25,27 @@ matchesRouter.get("/:id/balls", async (req, res) => {
   if (!Number.isInteger(since) || since < 0 || since > 2_147_483_647) {
     return res.status(400).json({ error: "since must be a whole number" });
   }
-  const result = await pool.query(
-    `SELECT seq, match_id AS "matchId", innings, over_no AS "over",
-       ball_in_over AS "ballInOver", legal, batter, bowler,
-       runs_bat AS "runsBat", extras, extra_type AS "extraType", wicket,
-       dismissal, total_runs AS "totalRuns", total_wickets AS "totalWickets",
-       legal_balls AS "legalBalls", created_at AS "createdAt"
-     FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq`,
-    [req.params.id, since],
-  );
-  res.json({ balls: result.rows });
+  res.json({ balls: await ballsSince(String(req.params.id), since) });
 });
 
 matchesRouter.get("/:id/leaderboard", notBuilt);
 matchesRouter.post("/:id/predictions", requireAuth, notBuilt);
 matchesRouter.post("/:id/chat", requireAuth, notBuilt);
 matchesRouter.post("/:id/ask", notBuilt);
-matchesRouter.post("/:id/simulate", requireAuth, requireRole("admin"), notBuilt);
+
+const simulateBody = z.object({
+  action: z.enum(["start", "pause", "reset", "ball"]).default("ball"),
+});
+
+matchesRouter.post("/:id/simulate", requireAuth, requireRole("admin"), async (req, res) => {
+  if (req.params.id !== "demo") return res.status(404).json({ error: "Unknown match" });
+  const body = simulateBody.safeParse(req.body ?? {});
+  if (!body.success) return res.status(400).json({ error: "Invalid action" });
+  const { action } = body.data;
+
+  if (action === "pause") await engine.setPaused(true);
+  if (action === "start") await engine.setPaused(false);
+  if (action === "reset") engine.reset();
+  const ball = action === "ball" ? await engine.deliver() : undefined;
+  res.json({ ok: true, paused: engine.paused, ball });
+});

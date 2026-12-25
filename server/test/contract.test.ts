@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { seedAdmin } from "../src/auth";
 import { migrate, pool } from "../src/db";
+import { engine } from "../src/live/engine";
 
 const fan = { email: `fan${Date.now()}@test.com`, password: "secret123", name: "Fan" };
 const simulate = () => request(app).post("/api/matches/demo/simulate");
@@ -11,6 +12,7 @@ const simulate = () => request(app).post("/api/matches/demo/simulate");
 beforeAll(async () => {
   await migrate();
   await seedAdmin();
+  await engine.load();
 });
 afterAll(() => pool.end());
 
@@ -43,7 +45,7 @@ describe("contract", () => {
     const matches = await request(app).get("/api/matches");
     expect(matches.body.matches.map((m: { id: string }) => m.id)).toContain("demo");
     const balls = await request(app).get("/api/matches/demo/balls?since=0");
-    expect(balls.body).toEqual({ balls: [] });
+    expect(Array.isArray(balls.body.balls)).toBe(true);
   });
 
   it("simulate: 401 without token", async () => {
@@ -56,12 +58,12 @@ describe("contract", () => {
     expect(res.status).toBe(403);
   });
 
-  // 501 until the simulator exists in Phase 2; the point is admin gets through.
-  it("simulate: admin passes the role check", async () => {
+  it("simulate: 200 for admin and delivers a ball", async () => {
     const { body } = await request(app)
       .post("/api/auth/login")
       .send({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD });
     const res = await simulate().set("Authorization", `Bearer ${body.token}`);
-    expect(res.status).toBe(501);
+    expect(res.status).toBe(200);
+    expect(res.body.ball.seq).toBeGreaterThan(0);
   });
 });
