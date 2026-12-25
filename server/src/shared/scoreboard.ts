@@ -52,3 +52,27 @@ export function computeScoreboard(balls: Ball[]) {
     thisOver: innings.filter((b) => b.over === last.over),
   };
 }
+
+export type Bucket = "0-5" | "6-10" | "11+";
+export const BUCKETS: Bucket[] = ["0-5", "6-10", "11+"];
+
+export const inningsOver = (b: Ball) =>
+  b.legalBalls >= 120 || b.totalWickets >= 10 || (b.target !== null && b.totalRuns >= b.target);
+
+/** The only over fans may predict: the one that has not started yet. */
+export function openOver(last: Ball | null) {
+  if (!last) return { game: 1, innings: 1, over: 1 };
+  if (inningsOver(last)) {
+    return last.innings === 1 ? { game: last.game, innings: 2, over: 1 } : { game: last.game + 1, innings: 1, over: 1 };
+  }
+  const betweenOvers = last.legal && last.legalBalls % 6 === 0;
+  const over = Math.floor(last.legalBalls / 6) + (betweenOvers ? 1 : 2);
+  return over > 20 ? null : { game: last.game, innings: last.innings, over };
+}
+
+/** 10 for the right bucket, 3 for the one next to it, else 0. */
+export function bucketPoints(guess: Bucket, runs: number): number {
+  const actual = runs <= 5 ? 0 : runs <= 10 ? 1 : 2;
+  const gap = Math.abs(BUCKETS.indexOf(guess) - actual);
+  return gap === 0 ? 10 : gap === 1 ? 3 : 0;
+}

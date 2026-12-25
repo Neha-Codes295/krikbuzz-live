@@ -1,6 +1,7 @@
 // The heart of the live feed: makes balls, saves them, then tells subscribers.
 import { pool } from "../db";
-import type { Ball } from "../shared/scoreboard";
+import { inningsOver, openOver, type Ball } from "../shared/scoreboard";
+import { leaderboard, scoreOver } from "./scoring";
 import { nextBall } from "./simulator";
 import { ballsSince, deleteOldGames, latestBalls, saveBall } from "./store";
 
@@ -55,10 +56,30 @@ export class Engine {
       if (this.recent.length > BUFFER_SIZE) this.recent.shift();
       this.listeners.forEach((send) => send(message));
       if (newGame) deleteOldGames(MATCH_ID, ball.game).catch(console.error);
+      if ((ball.legal && ball.legalBalls % 6 === 0) || inningsOver(ball)) {
+        try {
+          if (await scoreOver(ball)) this.publish({ type: "leaderboard", leaderboard: await leaderboard(MATCH_ID) });
+        } catch (err) {
+          console.error(err); // a scoring problem must not stop the feed
+        }
+      }
       return ball;
     });
     this.queue = result.catch(() => {});
     return result;
+  }
+
+  // Runs between balls, so an over cannot start while a prediction is being saved.
+  exclusive<T>(task: (open: ReturnType<typeof openOver>) => Promise<T>): Promise<T> {
+    const result = this.queue.then(() => task(openOver(this.last)));
+    this.queue = result.catch(() => {});
+    return result;
+  }
+
+  // Chat and leaderboard messages have no seq, so replay never filters them out.
+  publish(data: object): void {
+    const message = { seq: Number.MAX_SAFE_INTEGER, json: JSON.stringify(data) };
+    this.listeners.forEach((send) => send(message));
   }
 
   async since(seq: number): Promise<Message[]> {

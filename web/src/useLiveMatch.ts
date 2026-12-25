@@ -7,6 +7,8 @@ export interface Match { id: string; teamA: string; teamB: string; lastSeq: numb
 export function useLiveMatch() {
   const [match, setMatch] = useState<Match | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
+  const [chat, setChat] = useState<{ id: number; name: string; text: string }[]>([]);
+  const [board, setBoard] = useState<{ rank: number; userId: number; name: string; points: number }[]>([]);
   const [online, setOnline] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -21,9 +23,17 @@ export function useLiveMatch() {
     function connect() {
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
-      ws.onopen = () => { retries = 0; setOnline(true); };
+      ws.onopen = () => {
+        retries = 0;
+        setOnline(true);
+        // Reload these on every connect, so nothing sent while offline is lost.
+        fetch("/api/matches/demo/chat").then((r) => r.json()).then((d) => setChat(d.messages)).catch(() => {});
+        fetch("/api/matches/demo/leaderboard").then((r) => r.json()).then((d) => setBoard(d.leaderboard)).catch(() => {});
+      };
       ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
+        if (msg.type === "chat") return setChat((old) => [...old.slice(-29), msg.message]);
+        if (msg.type === "leaderboard") return setBoard(msg.leaderboard);
         if (msg.type !== "ball" || msg.seq <= lastSeq) return; // ignore duplicates
         lastSeq = msg.seq;
         setBalls((old) => [...old.slice(-199), msg]);
@@ -52,5 +62,5 @@ export function useLiveMatch() {
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, [attempt]);
 
-  return { match, balls, online, failed, retry: () => setAttempt((n) => n + 1) };
+  return { match, balls, chat, board, online, failed, retry: () => setAttempt((n) => n + 1) };
 }

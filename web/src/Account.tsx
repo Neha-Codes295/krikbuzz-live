@@ -1,7 +1,7 @@
 // Sign up and log in. The token is kept for predictions and chat (next phase).
 import { useState, type FormEvent } from "react";
 
-const saved = () => {
+export const saved = () => {
   try { return JSON.parse(localStorage.getItem("session") ?? "null"); } catch { return null; }
 };
 

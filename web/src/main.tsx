@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { oversText, type Ball } from "../../server/src/shared/scoreboard";
 import { Account } from "./Account";
+import { Fans } from "./Fans";
 import { useLiveMatch } from "./useLiveMatch";
 import "./style.css";
 
@@ -13,10 +14,10 @@ function label(b: Ball) {
 }
 const kind = (b: Ball) => (b.wicket ? "out" : b.runsBat >= 4 ? "four" : "");
 const describe = (b: Ball) =>
-  b.wicket ? `Out, ${b.dismissal}` : b.extraType ? `${b.extras + b.runsBat} runs (${b.extraType})` : `${b.runsBat} runs`;
+  b.wicket ? `Out, ${b.dismissal}` : b.extraType ? `${b.extras + b.runsBat} runs (${b.extraType})` : `${b.runsBat} ${b.runsBat === 1 ? "run" : "runs"}`;
 
 function App() {
-  const { match, balls, online, failed, retry } = useLiveMatch();
+  const { match, balls, chat, board, online, failed, retry } = useLiveMatch();
   const last = balls[balls.length - 1];
 
   if (failed) {
@@ -49,6 +50,9 @@ function App() {
         )}
       </section>
 
+      <Account />
+      <Fans last={last ?? null} chat={chat} board={board} />
+
       <h2>Ball by ball</h2>
       <ul className="feed">
         {[...balls].reverse().slice(0, 60).map((b) => (
@@ -58,7 +62,6 @@ function App() {
           </li>
         ))}
       </ul>
-      <Account />
     </main>
   );
 }

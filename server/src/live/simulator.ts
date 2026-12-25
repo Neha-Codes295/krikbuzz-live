@@ -1,6 +1,6 @@
 // Decides the next delivery using ONLY the previous one. That is why a restart
 // can resume exactly: read the last ball from the database and carry on.
-import type { Ball, ExtraType } from "../shared/scoreboard";
+import { inningsOver, type Ball, type ExtraType } from "../shared/scoreboard";
 
 const TEAMS = [
   ["Arjun", "Vikram", "Rohan", "Kabir", "Ishaan", "Dev", "Farhan", "Nikhil", "Sameer", "Tarun", "Yash"],
@@ -27,9 +27,6 @@ function pick(random: () => number): Outcome {
   let roll = random() * 100;
   return OUTCOMES.find((o) => (roll -= o[0]) < 0) ?? OUTCOMES[0];
 }
-
-const inningsOver = (b: Ball) =>
-  b.legalBalls >= 120 || b.totalWickets >= 10 || (b.target !== null && b.totalRuns >= b.target);
 
 export function nextBall(
   matchId: string,
