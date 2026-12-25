@@ -6,7 +6,7 @@ const SELECT = `SELECT seq, match_id AS "matchId", game, innings, over_no AS "ov
   ball_in_over AS "ballInOver", legal, batter, non_striker AS "nonStriker", bowler,
   runs_bat AS "runsBat", extras, extra_type AS "extraType", wicket, dismissal,
   total_runs AS "totalRuns", total_wickets AS "totalWickets",
-  legal_balls AS "legalBalls", target, created_at AS "createdAt" FROM balls`;
+  legal_balls AS "legalBalls", target, commentary, created_at AS "createdAt" FROM balls`;
 
 const toBall = (row: any): Ball => ({ ...row, createdAt: row.createdAt.toISOString() });
 

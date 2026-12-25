@@ -1,18 +1,16 @@
 // Everything under /api/matches. Names and paths follow the brief exactly.
-import { Router, type Request, type Response } from "express";
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { requireAuth, requireRole } from "../auth";
 import { z } from "zod";
 import { pool } from "../db";
-import { isAbusive, waitSeconds } from "../chat";
+import { askMatch } from "../ai/ask";
+import { moderate, waitSeconds } from "../chat";
 import { engine } from "../live/engine";
 import { leaderboard } from "../live/scoring";
 import { ballsSince } from "../live/store";
 
 export const matchesRouter = Router();
-
-// Placeholder until the feature is built in a later phase.
-const notBuilt = (_req: Request, res: Response) =>
-  res.status(501).json({ error: "Not implemented yet" });
 
 matchesRouter.get("/", async (_req, res) => {
   const result = await pool.query(
@@ -80,7 +78,7 @@ matchesRouter.post("/:id/chat", requireAuth, async (req, res) => {
   if (wait) return res.status(429).set("Retry-After", String(wait)).json({ error: `Slow down. Try again in ${wait}s` });
 
   const { text } = body.data;
-  const blocked = isAbusive(text);
+  const blocked = await moderate(text);
   const { rows } = await pool.query(
     "INSERT INTO chat_messages (user_id, match_id, text, blocked) VALUES ($1, $2, $3, $4) RETURNING id",
     [userId, req.params.id, text, blocked]);
@@ -91,7 +89,11 @@ matchesRouter.post("/:id/chat", requireAuth, async (req, res) => {
   res.status(201).json(message);
 });
 
-matchesRouter.post("/:id/ask", notBuilt);
+matchesRouter.post("/:id/ask", rateLimit({ windowMs: 60_000, limit: 20 }), async (req, res) => {
+  const body = z.object({ question: z.string().trim().min(1).max(200) }).safeParse(req.body);
+  if (!body.success) return res.status(400).json({ error: "Question must be 1 to 200 characters" });
+  res.json({ answer: await askMatch(String(req.params.id), body.data.question) });
+});
 
 const simulateBody = z.object({
   action: z.enum(["start", "pause", "reset", "ball"]).default("ball"),

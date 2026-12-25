@@ -9,6 +9,7 @@ export function useLiveMatch() {
   const [balls, setBalls] = useState<Ball[]>([]);
   const [chat, setChat] = useState<{ id: number; name: string; text: string }[]>([]);
   const [board, setBoard] = useState<{ rank: number; userId: number; name: string; points: number }[]>([]);
+  const [lines, setLines] = useState<Record<number, string>>({});
   const [online, setOnline] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -26,12 +27,15 @@ export function useLiveMatch() {
       ws.onopen = () => {
         retries = 0;
         setOnline(true);
+        fetch(`/api/matches/demo/balls?since=${Math.max(lastSeq - 40, 0)}`).then((r) => r.json()).then((d) =>
+          setLines((old) => ({ ...old, ...Object.fromEntries(d.balls.filter((b: Ball) => b.commentary).map((b: Ball) => [b.seq, b.commentary])) }))).catch(() => {});
         // Reload these on every connect, so nothing sent while offline is lost.
         fetch("/api/matches/demo/chat").then((r) => r.json()).then((d) => setChat(d.messages)).catch(() => {});
         fetch("/api/matches/demo/leaderboard").then((r) => r.json()).then((d) => setBoard(d.leaderboard)).catch(() => {});
       };
       ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
+        if (msg.type === "commentary") return setLines((old) => ({ ...old, [msg.seq]: msg.text }));
         if (msg.type === "chat") return setChat((old) => [...old.slice(-29), msg.message]);
         if (msg.type === "leaderboard") return setBoard(msg.leaderboard);
         if (msg.type !== "ball" || msg.seq <= lastSeq) return; // ignore duplicates
@@ -62,5 +66,5 @@ export function useLiveMatch() {
     return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, [attempt]);
 
-  return { match, balls, chat, board, online, failed, retry: () => setAttempt((n) => n + 1) };
+  return { match, balls, lines, chat, board, online, failed, retry: () => setAttempt((n) => n + 1) };
 }

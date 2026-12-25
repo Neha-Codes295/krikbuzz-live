@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { oversText, type Ball } from "../../server/src/shared/scoreboard";
 import { Account } from "./Account";
+import { Ask } from "./Ask";
 import { Fans } from "./Fans";
 import { useLiveMatch } from "./useLiveMatch";
 import "./style.css";
@@ -17,7 +18,7 @@ const describe = (b: Ball) =>
   b.wicket ? `Out, ${b.dismissal}` : b.extraType ? `${b.extras + b.runsBat} runs (${b.extraType})` : `${b.runsBat} ${b.runsBat === 1 ? "run" : "runs"}`;
 
 function App() {
-  const { match, balls, chat, board, online, failed, retry } = useLiveMatch();
+  const { match, balls, lines, chat, board, online, failed, retry } = useLiveMatch();
   const last = balls[balls.length - 1];
 
   if (failed) {
@@ -51,6 +52,7 @@ function App() {
       </section>
 
       <Account />
+      <Ask />
       <Fans last={last ?? null} chat={chat} board={board} />
 
       <h2>Ball by ball</h2>
@@ -58,7 +60,7 @@ function App() {
         {[...balls].reverse().slice(0, 60).map((b) => (
           <li key={b.seq}>
             <span className={`chip ${kind(b)}`}>{label(b)}</span>
-            <span><strong>{b.over - 1}.{b.ballInOver}</strong> {b.bowler} to {b.batter}. {describe(b)}</span>
+            <span><strong>{b.over - 1}.{b.ballInOver}</strong> {lines[b.seq] ?? `${b.bowler} to ${b.batter}. ${describe(b)}`}</span>
           </li>
         ))}
       </ul>

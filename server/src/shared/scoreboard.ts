@@ -22,6 +22,7 @@ export interface Ball {
   legalBalls: number;
   target: number | null; // runs needed to win, innings 2 only
   createdAt: string;
+  commentary?: string | null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;

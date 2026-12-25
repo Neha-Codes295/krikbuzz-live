@@ -74,7 +74,8 @@ describe("replay", () => {
     const ws = new WebSocket(`${url}&since=${start}`);
     const done = new Promise<void>((resolve) =>
       ws.on("message", (data) => {
-        seqs.push(JSON.parse(data.toString()).seq);
+        const msg = JSON.parse(data.toString());
+        if (msg.type === "ball") seqs.push(msg.seq);
         if (seqs.length === 8) resolve();
       }),
     );
