@@ -70,6 +70,7 @@ ALTER TABLE predictions ADD COLUMN IF NOT EXISTS game INTEGER NOT NULL DEFAULT 1
 ALTER TABLE predictions DROP CONSTRAINT IF EXISTS predictions_user_id_match_id_innings_over_no_key;
 CREATE UNIQUE INDEX IF NOT EXISTS predictions_one_per_over
   ON predictions (user_id, match_id, game, innings, over_no);
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS summary TEXT;
 INSERT INTO matches (id, team_a, team_b)
 VALUES ('demo', 'Hyderabad Hawks', 'Delhi Dynamos')
 ON CONFLICT (id) DO NOTHING;

@@ -14,7 +14,7 @@ export const matchesRouter = Router();
 
 matchesRouter.get("/", async (_req, res) => {
   const result = await pool.query(
-    `SELECT id, team_a AS "teamA", team_b AS "teamB", status,
+    `SELECT id, team_a AS "teamA", team_b AS "teamB", status, summary,
        (SELECT COALESCE(max(seq), 0) FROM balls WHERE match_id = matches.id) AS "lastSeq"
      FROM matches ORDER BY created_at`,
   );

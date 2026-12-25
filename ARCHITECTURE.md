@@ -35,6 +35,16 @@ The server decides which over is open. Saving a prediction runs in the same queu
 ## At 100,000 fans
 One process breaks first (sockets, memory, send CPU). Next step: several instances behind a load balancer with Redis pub/sub, and shared rate limits.
 
+## Trade-offs
+| Choice | Why | Cost |
+|---|---|---|
+| One service | One URL, WebSockets work without a proxy | Web and API scale together |
+| Native ws, no Redis | Less to run for one instance | Cannot scale out yet |
+| Save, then broadcast | No fan sees a ball that could be lost | A small database delay per ball |
+| Templates behind the AI | Feed works when the quota runs out | Plainer commentary |
+| Code writes Ask answers | No invented numbers | Only fixed kinds of question |
+| Hand-written service worker | Small and easy to explain | Caches only the app and last scorecard |
+
 ## Known limits
 - During a deploy, old and new instances briefly overlap; a duplicate seq is rejected and the new one reloads.
 - A restart at the moment an over ends can leave its predictions unscored.

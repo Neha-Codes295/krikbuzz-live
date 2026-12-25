@@ -2,6 +2,7 @@
 import { pool } from "../db";
 import { inningsOver, openOver, type Ball } from "../shared/scoreboard";
 import { leaderboard, scoreOver } from "./scoring";
+import { summarise } from "../ai/summary";
 import { comment } from "../ai/commentary";
 import { nextBall } from "./simulator";
 import { ballsSince, deleteOldGames, latestBalls, saveBall } from "./store";
@@ -58,6 +59,7 @@ export class Engine {
       this.listeners.forEach((send) => send(message));
       // Not awaited: commentary must never slow the next ball down.
       comment(ball, this.listeners.size > 0, (data) => this.publish(data)).catch(console.error);
+      if (inningsOver(ball)) summarise(ball, (data) => this.publish(data)).catch(console.error);
       if (newGame) deleteOldGames(MATCH_ID, ball.game).catch(console.error);
       if ((ball.legal && ball.legalBalls % 6 === 0) || inningsOver(ball)) {
         try {

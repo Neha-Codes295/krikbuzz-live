@@ -31,10 +31,12 @@ Node 22 and a Postgres database.
 | M4 Predictions and leaderboard | Done |
 | M5 Chat, rate limit, moderation | Done |
 | M6 Commentary and Ask the match | Done. Most commentary uses templates to stay within the free AI quota |
-| M7 Product quality | Partial: mobile layout, reconnect and empty states; no skeleton loaders |
+| M7 Product quality | Done: mobile layout, loading, empty and error states, labels and live regions |
 | G1 Redis pub/sub | Not built |
-| G2 Innings summary | Not built |
-| PWA, notifications, voice | Not built |
+| G2 Innings summary | Done |
+| PWA offline scorecard | Done |
+| Wicket notifications | Done while the app is open (not server push) |
+| Voice Ask | Done in browsers with speech recognition |
 
 ## AI usage log
 - Claude (chat): wrote the code, tests and documents in phases from my plan.
