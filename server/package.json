@@ -6,7 +6,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "test": "vitest run --no-file-parallelism",
-    "loadtest": "tsx scripts/loadtest.ts"
+    "loadtest": "tsx scripts/loadtest.ts",
+    "contract": "tsx --env-file=.env scripts/contract.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
