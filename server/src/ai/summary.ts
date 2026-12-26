@@ -23,7 +23,7 @@ export function highlights(balls: Ball[]) {
 // The AI version must keep both names and use no new numbers.
 export function keepsFacts(line: string, facts: { names: string[]; text: string }): boolean {
   const known: string[] = facts.text.match(/\d+/g) ?? [];
-  return facts.names.every((n) => line.includes(n)) && (line.match(/\d+/g) ?? []).every((n) => known.includes(n));
+  return facts.names.every((n) => line.includes(n)) && known.every((n) => line.includes(n)) && (line.match(/\d+/g) ?? []).every((n) => known.includes(n));
 }
 
 export async function summarise(last: Ball, publish: (data: object) => void) {
